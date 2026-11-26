@@ -4,7 +4,7 @@
 ** This is the window and the tray icon.  It keeps the settings (GlideFPS.ini beside the program), shares them with
 ** GlideFPS.dll through a named block of memory (fps_shared.h) and has that DLL loaded into the games as a message
 ** hook.  When a benchmark ends, the DLL has left the frame times in the shared memory; the numbers are worked out
-** and the report is written here, into the folder Benchmarks beside the program.
+** and the report and the frame time log are written here, into the folder Benchmarks beside the program.
 **
 **   GlideFPS.exe          start (a second start shows the running one)
 **   GlideFPS.exe -tray    start in the tray
@@ -324,6 +324,22 @@ static void benchWrite(void)
     _snprintf(path, sizeof(path) - 1, "%s\\%s_%04d%02d%02d_%02d%02d%02d.txt", g_out, name, st.wYear, st.wMonth,
               st.wDay, st.wHour, st.wMinute, st.wSecond);
     path[sizeof(path) - 1] = 0;
+    /* Benchmarks\<game> <date> <time, to 1/100 s> frametimes.csv: the time each frame was shown at, counted from the
+    ** run's first one -- the name and the layout of Fraps's frame time log, for the tools that read those */
+    _snprintf(text, sizeof(text) - 1, "%s\\%s %04d-%02d-%02d %02d-%02d-%02d-%02d frametimes.csv", g_out, name, st.wYear,
+              st.wMonth, st.wDay, st.wHour, st.wMinute, st.wSecond, st.wMilliseconds / 10);
+    text[sizeof(text) - 1] = 0;
+    f = fopen(text, "wb");
+    if (f != NULL) {
+        double at = 0.0;
+        fprintf(f, "Frame, Time (ms)\r\n");
+        fprintf(f, "%5lu, %9.3f\r\n", 1UL, 0.0);
+        for (i = 0; i < n; i++) {
+            at += sh->frameUs[i];
+            fprintf(f, "%5lu, %9.3f\r\n", i + 2, at / 1000.0);
+        }
+        fclose(f);
+    }
     f = fopen(path, "w");
     if (f != NULL) {
         fprintf(f, FPS_NAME " benchmark\n=======================\n\n");
@@ -411,7 +427,8 @@ static const char s_aboutText[] =
     "How to use it\r\n"
     "Start GlideFPS, then the game. Press the benchmark key in the game to start a run: recording begins "
     "2 seconds later, so the key press itself is not measured. Press the key again to end the run. The report is "
-    "written into the folder Benchmarks beside the program.\r\n"
+    "written into the folder Benchmarks beside the program, with a second file \"... frametimes.csv\" that lists "
+    "the time of every frame (the format of Fraps's frame time log).\r\n"
     "\r\n"
     "How the numbers are calculated\r\n"
     "FPS: the frames of the last second.\r\n"
