@@ -1,0 +1,25 @@
+# GlideFPS -- what stays out of the repository.
+
+# ---- build output (tools/build.sh and tools/selftest.sh write everything into build/)
+build/
+*.obj
+*.res
+*.exp
+*.lib
+*.ilk
+*.pdb
+*.idb
+*.pch
+*.map
+
+# ---- what the program writes beside itself when run from the source tree
+GlideFPS.ini
+Benchmarks/
+
+# ---- editor and system files
+.vscode/
+*.swp
+*~
+Thumbs.db
+.DS_Store
+__pycache__/

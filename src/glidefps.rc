@@ -1,0 +1,40 @@
+/* GlideFPS.exe / GlideFPS.dll resources: version (fps_version.h) and, for the program, the icon (tools/icon.py) */
+#include <winver.h>
+#include "fps_version.h"
+
+#ifndef FPS_DLL
+1 ICON "glidefps.ico"
+#endif
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     FPS_VER_MAJOR, FPS_VER_MINOR, 0, 0
+PRODUCTVERSION  FPS_VER_MAJOR, FPS_VER_MINOR, 0, 0
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+FILEOS          VOS__WINDOWS32
+#ifdef FPS_DLL
+FILETYPE        VFT_DLL
+#else
+FILETYPE        VFT_APP
+#endif
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904E4"
+        BEGIN
+#ifdef FPS_DLL
+            VALUE "FileDescription", "GlideFPS hook\0"
+            VALUE "OriginalFilename", "GlideFPS.dll\0"
+#else
+            VALUE "FileDescription", "GlideFPS: frame rate display and benchmark for Glide games\0"
+            VALUE "OriginalFilename", "GlideFPS.exe\0"
+#endif
+            VALUE "FileVersion", FPS_VERSION "\0"
+            VALUE "ProductName", "GlideFPS\0"
+            VALUE "ProductVersion", FPS_VERSION "\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1252
+    END
+END
